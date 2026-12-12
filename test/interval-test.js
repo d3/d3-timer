@@ -1,5 +1,5 @@
 import {assert, it} from "vitest";
-import {interval, now, timer} from "d3-timer";
+import {interval, now, timer, timerFlush} from "d3-timer";
 import {assertInRange} from "./asserts.js";
 
 // It’s difficult to test the timing behavior reliably, since there can be small
@@ -87,3 +87,28 @@ it("interval(callback).restart restarts as an interval", () => new Promise(end =
   t.stop();
   t.restart(callback, delay);
 }));
+
+it("interval reports numeric elapsed time for a numeric string delay", () => {
+  let elapsed;
+  const t = interval(value => { elapsed = value; }, "10", now() - 10);
+  try {
+    timerFlush();
+    assert.approximately(elapsed, 10, 1e-6);
+  } finally {
+    t.stop();
+  }
+});
+
+it("interval.restart resets elapsed time after the previous interval fired", () => {
+  let elapsed;
+  const t = interval(value => { elapsed = value; }, 10, now() - 10);
+  try {
+    timerFlush();
+    assert.approximately(elapsed, 10, 1e-6);
+    t.restart(value => { elapsed = value; }, 40, now() - 40);
+    timerFlush();
+    assert.approximately(elapsed, 40, 1e-6);
+  } finally {
+    t.stop();
+  }
+});
