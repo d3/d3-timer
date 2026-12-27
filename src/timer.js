@@ -101,7 +101,8 @@ function sleep(time) {
   if (timeout) timeout = clearTimeout(timeout);
   var delay = time - clockNow; // Strictly less than if we recomputed clockNow.
   if (delay > 24) {
-    if (time < Infinity) timeout = setTimeout(wake, Math.ceil(time - clock.now() - clockSkew) + 1);
+    // Longer delays can overflow the signed 32-bit timeout. Recheck on wake.
+    if (time < Infinity) timeout = setTimeout(wake, Math.min(2147483647, Math.ceil(time - clock.now() - clockSkew) + 1));
     if (interval) interval = clearInterval(interval);
   } else {
     if (!interval) clockLast = clock.now(), interval = setInterval(poke, pokeDelay);

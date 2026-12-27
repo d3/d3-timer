@@ -273,6 +273,20 @@ it("timer(callback) switches to setTimeout for long delays", () => new Promise(e
   }, 100);
 }));
 
+it("timer caps long sleeps at the maximum setTimeout delay", () => {
+  const setTimeout0 = setTimeout;
+  let wake, delay;
+  setTimeout = (callback, ms) => { wake = callback; delay = ms; };
+  const t = timer(() => assert.fail("early callback"), 3e9);
+  try {
+    wake();
+    assert.strictEqual(delay, 2147483647);
+  } finally {
+    setTimeout = setTimeout0;
+    t.stop();
+  }
+});
+
 it("timer.stop() immediately stops the timer", () => new Promise(end => {
   let count = 0;
   const t = timer(function() { ++count; });
