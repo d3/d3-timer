@@ -5,17 +5,17 @@ var frame = 0, // is an animation frame pending?
     taskHead,
     taskTail,
     clockLast = 0,
-    clockNow = 0,
+    clockNow = null,
     clockSkew = 0,
     clock = typeof performance === "object" && performance.now ? performance : Date,
     setFrame = typeof window === "object" && window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function(f) { setTimeout(f, 17); };
 
 export function now() {
-  return clockNow || (setFrame(clearNow), clockNow = clock.now() + clockSkew);
+  return clockNow !== null ? clockNow : (setFrame(clearNow), clockNow = clock.now() + clockSkew);
 }
 
 function clearNow() {
-  clockNow = 0;
+  clockNow = null;
 }
 
 export function Timer() {
@@ -72,7 +72,7 @@ function wake() {
   } finally {
     frame = 0;
     nap();
-    clockNow = 0;
+    clockNow = null;
   }
 }
 
